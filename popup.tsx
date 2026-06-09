@@ -1,26 +1,44 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
-function IndexPopup() {
-  const [data, setData] = useState("")
+import { Storage } from "@plasmohq/storage"
+
+const storage = new Storage()
+
+export default function Popup() {
+  const [dob, setDob] = useState("")
+  const [saved, setSaved] = useState(false)
+
+  useEffect(() => {
+    const load = async () => {
+      const storedDob = await storage.get<string>("dob")
+
+      if (storedDob) {
+        setDob(storedDob)
+      }
+    }
+
+    load()
+  }, [])
+
+  const save = async () => {
+    await storage.set("dob", dob)
+
+    setSaved(true)
+
+    setTimeout(() => {
+      setSaved(false)
+    }, 2000)
+  }
 
   return (
-    <div
-      style={{
-        padding: 16
-      }}>
-      <h2>
-        Welcome to your{" "}
-        <a href="https://www.plasmo.com" target="_blank">
-          Plasmo
-        </a>{" "}
-        Extension!
-      </h2>
-      <input onChange={(e) => setData(e.target.value)} value={data} />
-      <a href="https://docs.plasmo.com" target="_blank">
-        View Docs
-      </a>
+    <div className="popup">
+      <div className="title">LIFE COUNTER</div>
+
+      <input type="date" value={dob} onChange={(e) => setDob(e.target.value)} />
+
+      <button onClick={save}>SAVE</button>
+
+      {saved && <div>SAVED</div>}
     </div>
   )
 }
-
-export default IndexPopup
