@@ -59,9 +59,9 @@ export default function NewTab() {
   const diffMs = now - birthDate.getTime()
 
   const totalSeconds = Math.floor(diffMs / 1000)
-  const totalDays = Math.floor(totalSeconds / 86400)
   const totalMinutes = Math.floor(totalSeconds / 60)
   const totalHours = Math.floor(totalMinutes / 60)
+  const totalDays = Math.floor(totalHours / 24)
   const totalWeeks = Math.floor(totalDays / 7)
   const totalMonths = Math.floor(totalDays / 30.4375)
   const totalYears = Math.floor(totalDays / 365.25)
@@ -70,13 +70,6 @@ export default function NewTab() {
     start: birthDate,
     end: new Date(now)
   })
-
-  const assumedLifespanYears = 80
-
-  const lifeProgress = Math.min(
-    (totalDays / (assumedLifespanYears * 365.25)) * 100,
-    100
-  )
 
   const format = (n: number) => n.toLocaleString()
 
@@ -93,50 +86,26 @@ export default function NewTab() {
         body {
           margin: 0;
           padding: 0;
+          background: #000;
+          overflow: hidden;
         }
-          .totals {
-  margin-top: 40px;
 
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px 24px;
-
-  max-width: 900px;
-
-  font-size: 14px;
-  letter-spacing: 2px;
-
-  opacity: 0.6;
-}
-
-.totals div {
-  white-space: nowrap;
-}
+        body {
+          font-family: "JetBrains Mono", monospace;
+        }
 
         .page {
+          height: 100vh;
           background: #000;
           color: #fff;
-
-          min-height: 100vh;
-
           display: flex;
           flex-direction: column;
-          justify-content: center;
-          align-items: center;
-
-          font-family: "JetBrains Mono", monospace;
-
           position: relative;
-          overflow: hidden;
-
-          padding: 48px;
         }
 
         .scanlines {
           position: fixed;
           inset: 0;
-
           pointer-events: none;
 
           background: repeating-linear-gradient(
@@ -148,97 +117,79 @@ export default function NewTab() {
           );
         }
 
-        .ageLine {
-          font-size: 20px;
-          letter-spacing: 4px;
-          opacity: 0.75;
-          text-align: center;
+        .mainSection {
+          flex: 0 0 80%;
+
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+
+          padding: 40px;
         }
 
-        .separator {
-          width: 500px;
-          max-width: 80vw;
-
-          height: 1px;
-
-          margin: 32px 0;
-
-          background: rgba(255,255,255,0.15);
+        .ageGrid {
+          display: grid;
+          grid-template-columns: repeat(3, auto);
+          gap: 48px 96px;
+          align-items: end;
         }
 
-        .heroNumber {
-          font-size: clamp(90px, 12vw, 220px);
+        .metric {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        }
 
+        .value {
+          font-size: clamp(64px, 7vw, 120px);
           font-weight: 700;
-
           line-height: 1;
-
-          text-align: center;
 
           text-shadow:
             0 0 12px rgba(255,255,255,0.15),
             0 0 40px rgba(255,255,255,0.05);
         }
 
-        .heroLabel {
-          margin-top: 16px;
-
-          font-size: 14px;
-
-          letter-spacing: 8px;
-
-          opacity: 0.5;
-        }
-
-        .progressPercent {
-          margin-top: 8px;
-
-          font-size: 48px;
-
-          font-weight: 700;
-        }
-
-        .progressText {
-          margin-top: 8px;
-
+        .label {
+          margin-top: 10px;
           font-size: 12px;
-
           letter-spacing: 4px;
-
-          opacity: 0.5;
+          opacity: 0.45;
         }
 
-        .progressBar {
-          width: 500px;
-          max-width: 80vw;
+        .aggregateSection {
+          flex: 0 0 20%;
 
-          height: 3px;
+          border-top: 1px solid rgba(255,255,255,0.12);
 
-          margin-top: 24px;
+          display: flex;
+          flex-wrap: wrap;
 
-          background: rgba(255,255,255,0.1);
+          justify-content: center;
+          align-content: center;
+
+          gap: 16px 40px;
+
+          padding: 24px;
+
+          font-size: 13px;
+          letter-spacing: 2px;
+          opacity: 0.55;
         }
 
-        .progressFill {
-          height: 100%;
-
-          background: white;
-
-          box-shadow:
-            0 0 10px rgba(255,255,255,0.4);
+        .aggregateItem {
+          white-space: nowrap;
         }
 
-        @media (max-width: 768px) {
-          .ageLine {
-            font-size: 15px;
+        @media (max-width: 900px) {
+          .ageGrid {
+            grid-template-columns: repeat(2, auto);
+            gap: 32px 48px;
           }
 
-          .heroNumber {
-            font-size: 72px;
-          }
-
-          .progressPercent {
-            font-size: 36px;
+          .value {
+            font-size: 48px;
           }
         }
       `}</style>
@@ -246,24 +197,52 @@ export default function NewTab() {
       <div className="page">
         <div className="scanlines" />
 
-        <div className="ageLine">
-          {age.years ?? 0}Y {age.months ?? 0}M {age.days ?? 0}D {age.hours ?? 0}
-          H {age.minutes ?? 0}M {age.seconds ?? 0}S
+        <div className="mainSection">
+          <div className="ageGrid">
+            <div className="metric">
+              <div className="value">{age.years ?? 0}</div>
+              <div className="label">YEARS</div>
+            </div>
+
+            <div className="metric">
+              <div className="value">{age.months ?? 0}</div>
+              <div className="label">MONTHS</div>
+            </div>
+
+            <div className="metric">
+              <div className="value">{age.days ?? 0}</div>
+              <div className="label">DAYS</div>
+            </div>
+
+            <div className="metric">
+              <div className="value">{age.hours ?? 0}</div>
+              <div className="label">HOURS</div>
+            </div>
+
+            <div className="metric">
+              <div className="value">{age.minutes ?? 0}</div>
+              <div className="label">MINUTES</div>
+            </div>
+
+            <div className="metric">
+              <div className="value">{age.seconds ?? 0}</div>
+              <div className="label">SECONDS</div>
+            </div>
+          </div>
         </div>
 
-        <div className="separator" />
+        <div className="aggregateSection">
+          <div className="aggregateItem">{format(totalYears)} YEARS</div>
 
-        <div className="heroNumber">{format(totalSeconds)}</div>
+          <div className="aggregateItem">{format(totalMonths)} MONTHS</div>
 
-        <div className="heroLabel">SECONDS</div>
+          <div className="aggregateItem">{format(totalWeeks)} WEEKS</div>
 
-        <div className="totals">
-          <div>{format(totalYears)} YEARS</div>
-          <div>{format(totalMonths)} MONTHS</div>
-          <div>{format(totalWeeks)} WEEKS</div>
-          <div>{format(totalDays)} DAYS</div>
-          <div>{format(totalHours)} HOURS</div>
-          <div>{format(totalMinutes)} MINUTES</div>
+          <div className="aggregateItem">{format(totalDays)} DAYS</div>
+
+          <div className="aggregateItem">{format(totalHours)} HOURS</div>
+
+          <div className="aggregateItem">{format(totalMinutes)} MINUTES</div>
         </div>
       </div>
     </>
